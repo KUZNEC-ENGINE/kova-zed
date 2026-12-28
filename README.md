@@ -16,27 +16,24 @@ Kova uses the official `kova lsp`: live diagnostics, code actions, format, defin
 
 KON uses the **reference parser written in Kova**, not a JSON approximation. It checks unsaved buffers without modifying the source, reports UTF-16 LSP ranges from parser byte offsets, and offers formatting. KUZNEC scene conventions add warnings for duplicate entity IDs and invalid known tuple arity/types. Custom tags and fields remain legal.
 
-## Install (prebuilt, all platforms)
+## Install
 
-The extension is compiled to WebAssembly, so **one archive works on Windows, Linux and macOS**, both x86-64 and ARM64. No Git, Rust or Tree-sitter installation is needed.
+**Prebuilt (all platforms, no build):** [Download ZIP](https://github.com/KUZNEC-ENGINE/kova-zed/releases/download/v0.3.2/kova-zed-0.3.2-prebuilt.zip), extract it to Zed's installed extensions directory as `kova-local`, then restart Zed.
 
-1. [Download the prebuilt extension ZIP](https://github.com/KUZNEC-ENGINE/kova-zed/releases/download/v0.3.2/kova-zed-0.3.2-prebuilt.zip) ([SHA-256](https://github.com/KUZNEC-ENGINE/kova-zed/releases/download/v0.3.2/kova-zed-0.3.2-prebuilt.zip.sha256)).
-2. Close Zed. Extract the contents to the `kova-local` subdirectory of Zed's installed extensions directory:
+<details>
+<summary>Extension directory paths</summary>
 
-   | Platform | Directory |
-   | --- | --- |
-   | Windows | `%LOCALAPPDATA%/Zed/extensions/installed/kova-local` |
-   | Linux | `~/.local/share/zed/extensions/installed/kova-local` |
-   | macOS | `~/Library/Application Support/Zed/extensions/installed/kova-local` |
+- Windows: `%LOCALAPPDATA%/Zed/extensions/installed/kova-local`
+- Linux: `~/.local/share/zed/extensions/installed/kova-local`
+- macOS: `~/Library/Application Support/Zed/extensions/installed/kova-local`
 
-   The extracted `extension.toml` must be directly inside `kova-local`. Back up any existing extension of that name. If Zed still shows a previous version, close Zed and move `extensions/index.json` aside so Zed can rebuild its extension index.
-3. Start Zed. Choose **VSCode Icons for Zed (Dark + Kova)** for Kova/KON and KUZNEC icons.
+If replacing an old version, close Zed first and back up the old folder. Move `extensions/index.json` aside if the old version still appears.
 
-This archive contains the extension only: its WASM component, three prebuilt grammars, queries, icons and snippets. The matching official Kova compiler is obtained automatically for the native LSP. For terminal tasks, put Kova 0.3.2 on PATH. Python 3.10+ enables the extra LSP functions and KON; the extension downloads the matching native KON parser for the current host when `kon` is absent from PATH.
+</details>
 
-### Build from source (contributors)
+**From source:** [Download source ZIP](https://github.com/KUZNEC-ENGINE/kova-zed/archive/refs/heads/main.zip), extract it, click **Install Dev Extension** in Zed, and select the extracted folder. Zed builds it using Rust and Git.
 
-Clone this repository and use **zed: install dev extension** to select the checkout. The development build needs Rust and the pinned Tree-sitter grammars. To compile the KON reference parser locally, run `kova test --release` and `kova build --release` in `server/kon-reference`, then add its `kova-out/release` directory to PATH.
+Choose **VSCode Icons for Zed (Dark + Kova)** to enable the matching file icons. Python 3.10+ enables KON and the extra Kova LSP features; native parser/compiler downloads are automatic. Set Kova on PATH for terminal tasks.
 
 ## Settings
 
