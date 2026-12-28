@@ -1,0 +1,27 @@
+{
+  "grammars": [
+    {
+      "name": "kon",
+      "camelcase": "Kon",
+      "scope": "source.kon",
+      "path": ".",
+      "file-types": [
+        "kon"
+      ]
+    }
+  ],
+  "metadata": {
+    "version": "0.3.2",
+    "license": "MIT",
+    "description": "kon grammar for Zed",
+    "authors": [
+      {
+        "name": "KUZNEC ENGINE"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/KUZNEC-ENGINE/kova-zed"
+    }
+  },
+  "bindings": {}
+}
