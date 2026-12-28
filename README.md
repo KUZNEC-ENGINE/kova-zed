@@ -1,6 +1,8 @@
 # Kova for Zed
 
-Kova, Kova Object Notation (KON), and KUZNEC project support for [Zed](https://zed.dev), maintained by KUZNEC ENGINE.
+[KUZNEC ENGINE](https://github.com/KUZNEC-ENGINE) · [Kova language](https://github.com/kovalang-org/kova) · [KON](https://github.com/KUZNEC-ENGINE/KON) · [SDL3 experiment](https://github.com/KUZNEC-ENGINE/sdl-experiment)
+
+Kova, Kova Object Notation (KON), and KUZNEC project support for [Zed](https://zed.dev), maintained by [KUZNEC ENGINE](https://github.com/KUZNEC-ENGINE).
 
 **This extension follows Kova's release version.** Version 0.3.2 targets the [official Kova v0.3.2 release](https://github.com/kovalang-org/kova/releases/tag/v0.3.2). KON's reference notation remains at version 0.1.0.
 
@@ -14,7 +16,7 @@ Kova, Kova Object Notation (KON), and KUZNEC project support for [Zed](https://z
 
 Kova uses the official `kova lsp`: live diagnostics, code actions, format, definition, references, rename, workspace symbols, completion (including import edits), hover and signature help. The optional Python 3.10+ bridge adds inferred local-type inlay hints, semantic highlighting for native symbols and resolved calls, and incoming/outgoing call hierarchy. It forwards standard requests to the compiler unmodified. Call hierarchy covers named functions/methods in available source files. Semantic token classification is intentionally bounded; Tree-sitter remains active for other tokens.
 
-KON uses the **reference parser written in Kova**, not a JSON approximation. It checks unsaved buffers without modifying the source, reports UTF-16 LSP ranges from parser byte offsets, and offers formatting. KUZNEC scene conventions add warnings for duplicate entity IDs and invalid known tuple arity/types. Custom tags and fields remain legal.
+KON uses the [**reference parser written in Kova**](https://github.com/KUZNEC-ENGINE/KON), not a JSON approximation. It checks unsaved buffers without modifying the source, reports UTF-16 LSP ranges from parser byte offsets, and offers formatting. KUZNEC scene conventions add warnings for duplicate entity IDs and invalid known tuple arity/types. Custom tags and fields remain legal.
 
 ## Install
 
