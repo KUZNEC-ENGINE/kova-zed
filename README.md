@@ -1,8 +1,6 @@
 # Kova for Zed
 
-[KUZNEC ENGINE](https://github.com/KUZNEC-ENGINE) · [Kova language](https://github.com/kovalang-org/kova) · [KON](https://github.com/KUZNEC-ENGINE/KON) · [SDL3 experiment](https://github.com/KUZNEC-ENGINE/sdl-experiment)
-
-Kova, Kova Object Notation (KON), and KUZNEC project support for [Zed](https://zed.dev), maintained by [KUZNEC ENGINE](https://github.com/KUZNEC-ENGINE).
+[Kova](https://github.com/kovalang-org/kova), [Kova Object Notation (KON)](https://github.com/KUZNEC-ENGINE/KON), and KUZNEC project support for [Zed](https://zed.dev), maintained by [KUZNEC ENGINE](https://github.com/KUZNEC-ENGINE).
 
 **This extension follows Kova's release version.** Version 0.3.2 targets the [official Kova v0.3.2 release](https://github.com/kovalang-org/kova/releases/tag/v0.3.2). KON's reference notation remains at version 0.1.0.
 
