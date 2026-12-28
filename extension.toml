@@ -1,0 +1,56 @@
+id = "kova-local"
+name = "Kova"
+version = "0.3.2"
+schema_version = 1
+description = "Kova, KON and KUZNEC language support"
+authors = ["Sava"]
+repository = "https://github.com/KUZNEC-ENGINE/kova-zed"
+languages = ["languages/kova", "languages/kon", "languages/kuznec"]
+icon_themes = ["icon_themes/vscode-kova.json"]
+[grammars.kova]
+repository = "https://github.com/KUZNEC-ENGINE/kova-zed"
+rev = "eb8b7c746a7c52c32cd35af2ac3c86f79b10e0d7"
+path = "grammars/kova"
+
+[lib]
+kind = "Rust"
+version = "0.7.0"
+
+[language_servers.kova-lsp]
+name = "Kova LSP"
+languages = ["Kova"]
+
+[language_servers.kova-lsp.language_ids]
+Kova = "kova"
+
+[grammars.kon]
+repository = "https://github.com/KUZNEC-ENGINE/kova-zed"
+rev = "eb8b7c746a7c52c32cd35af2ac3c86f79b10e0d7"
+path = "grammars/kon"
+
+[grammars.toml]
+repository = "https://github.com/tree-sitter/tree-sitter-toml"
+rev = "342d9be207c2dba869b9967124c679b5e6fd0ebe"
+
+[language_servers.kon-lsp]
+name = "KON LSP"
+languages = ["KON"]
+
+[language_servers.kon-lsp.language_ids]
+KON = "kon"
+
+[[capabilities]]
+kind = "download_file"
+host = "github.com"
+path = ["kovalang-org", "kova", "releases", "**"]
+
+[[capabilities]]
+kind = "download_file"
+host = "github.com"
+path = ["KUZNEC-ENGINE", "kova-zed", "releases", "**"]
+
+[[capabilities]]
+kind = "download_file"
+host = "release-assets.githubusercontent.com"
+path = ["**"]
+

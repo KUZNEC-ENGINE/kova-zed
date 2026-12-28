@@ -1,0 +1,18 @@
+// An original KUZNEC scene.
+Scene {
+    name: "Forest",
+    entities: [
+        Entity {
+            id: "tree_01",
+            position: Vec3(2.0, 0.0, 5.0),
+            mesh: Resource("tree.glb"),
+            collider: Capsule(0.5, 3.0),
+        },
+        Light {
+            id: "sun",
+            rotation: Vec3(-45, 0, 0),
+            color: Color(1.0, 0.95, 0.8),
+            intensity: 3.0,
+        },
+    ],
+}

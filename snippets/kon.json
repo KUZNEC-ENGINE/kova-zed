@@ -1,0 +1,45 @@
+{
+  "Scene": {
+    "prefix": "scene",
+    "body": [
+      "Scene {",
+      "\tname: \"${1:Scene}\",",
+      "\tentities: [",
+      "\t\t$0",
+      "\t],",
+      "}"
+    ]
+  },
+  "Entity": {
+    "prefix": "entity",
+    "body": [
+      "Entity {",
+      "\tid: \"${1:entity}\",",
+      "\tposition: Vec3(${2:0}, ${3:0}, ${4:0}),",
+      "\t$0",
+      "},"
+    ]
+  },
+  "Light": {
+    "prefix": "light",
+    "body": [
+      "Light {",
+      "\tid: \"${1:light}\",",
+      "\tcolor: Color(1.0, 1.0, 1.0),",
+      "\tintensity: ${2:1.0},",
+      "},"
+    ]
+  },
+  "Resource": {
+    "prefix": "resource",
+    "body": [
+      "Resource(\"${1:path}\")"
+    ]
+  },
+  "Vec3": {
+    "prefix": "vec3",
+    "body": [
+      "Vec3(${1:0}, ${2:0}, ${3:0})"
+    ]
+  }
+}

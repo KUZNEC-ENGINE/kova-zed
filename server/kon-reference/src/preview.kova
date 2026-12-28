@@ -1,0 +1,76 @@
+import std::utf8
+
+// Snapshot preview of complete records in a top-level object or array field. The caller replaces
+// the previous preview with this snapshot as new text arrives. Incomplete records are deliberately
+// invisible. No evaluation or resource loading.
+pub struct PreviewItem {
+    pub key: String,
+    pub text: String,
+}
+
+pub struct Preview {
+    pub complete: bool,
+    pub items: List<PreviewItem>,
+}
+
+pub fn preview(source: String, field: String) Preview!ParseError {
+    let invalid: ?usize = utf8::index_of_invalid(source.bytes())
+    if invalid != null {
+        return ParseError{ fault: Fault.BadUtf8, offset: invalid }
+    }
+    var p = Parser{ pos: 0, nodes: List<Node>.new() }
+    let result: !ParseError = p->value(source, Span{ start: 0, end: 0 }, 0)
+    if result.error != null {
+        let err: ParseError = result.error
+        if (
+            err.offset < source.len()
+            || err.fault == Fault.DuplicateKey
+            || err.fault == Fault.TooDeep
+        ) {
+            return err
+        }
+    } else {
+        p->space(source)
+        if p.pos != source.len() {
+            return p.err(Fault.ExpectedEnd)
+        }
+    }
+    var output = List<PreviewItem>.new()
+    if p.nodes.len() > 0 && p.nodes[0].kind == Kind.Object {
+        var i: usize = 1
+        for i < p.nodes.len() {
+            let item: Node = p.nodes[i]
+            if (
+                source[item.key.start..<item.key.end] == field
+                && (item.kind == Kind.Array || item.kind == Kind.Object)
+            ) {
+                var j: usize = i + 1
+                var limit: usize = item.next
+                if limit == 0 {
+                    limit = p.nodes.len()
+                }
+                for j < limit {
+                    let child: Node = p.nodes[j]
+                    if child.next == 0 {
+                        break
+                    }
+                    if child.kind == Kind.Object {
+                        output->push(
+                            PreviewItem{
+                                key: source[child.key.start..<child.key.end].clone(),
+                                text: source[child.token.start..<child.end_offset].clone(),
+                            },
+                        )
+                    }
+                    j = child.next
+                }
+                break
+            }
+            if item.next == 0 {
+                break
+            }
+            i = item.next
+        }
+    }
+    return Preview{ complete: result.error == null, items: own output }
+}

@@ -1,0 +1,150 @@
+import std::testing
+
+test "typed scene and nested fields" {
+    let d: Document = try parse(
+        r#"Scene { name: "Forest", nodes: [Entity { id: "tree", position: Vec3(2.0,0.0,5.0), layer: 3, visible: true, material: Material.Wood, extra: null, },], }"#,
+    )
+    testing::expect(d.raw(d.nodes[0].token) == "Scene")
+    testing::expect(d.nodes[0].next == d.nodes.len())
+    let name: usize = d.find(0, "name") ?? 0
+    testing::expect(d.string_at(name) == "Forest")
+    let arr: usize = d.find(0, "nodes") ?? 0
+    testing::expect(d.nodes[arr].kind == Kind.Array)
+    let entity: usize = arr + 1
+    let pos: usize = d.find(entity, "position") ?? 0
+    testing::expect(d.raw(d.nodes[pos].token) == "Vec3")
+    testing::expect(d.nodes[pos + 1].number == 2.0)
+    testing::expect(d.nodes[pos + 3].number == 5.0)
+    let layer: usize = d.find(entity, "layer") ?? 0
+    testing::expect(d.nodes[layer].integer == 3)
+    let vis: usize = d.find(entity, "visible") ?? 0
+    testing::expect(d.nodes[vis].kind == Kind.True)
+}
+
+test "format and compact round trip" {
+    let original: Document = try parse(
+        r#"Scene { x: -0.125e2, y: [1, false, null, Color(1.0,0.5,0.0), State.Ready], s: "hello\n\"world\"\\", }"#,
+    )
+    let compact: String = original.serialize(false)
+    let pretty: String = original.serialize(true)
+    let p: Document = try parse(own pretty)
+    let again: Document = try parse(compact.clone())
+    testing::expect(p.serialize(false) == compact)
+    testing::expect(again.serialize(false) == compact)
+    let str: usize = original.find(0, "s") ?? 0
+    testing::expect(original.string_at(str) == "hello\n\"world\"\\")
+}
+
+test "empty containers and string" {
+    let d: Document = try parse(r#"[{}, [], Foo{}, Foo(), "", null]"#)
+    testing::expect(d.nodes.len() == 7)
+    testing::expect(d.string_at(5) == "")
+}
+
+test "reject malformed values" {
+    for s in [
+        "",
+        "{",
+        "[] []",
+        "[1 2]",
+        "Foo{a:1,a:2}",
+        "Foo{a 1}",
+        "[1,,2]",
+        "\"bad\\q\"",
+        "\"unfinished",
+        "1e",
+        "9223372036854775808",
+        "1e9999",
+        "Enum.",
+        "true()",
+        "[1}",
+        "Scene{a:1",
+    ] {
+        testing::expect(parse(s.clone()).error != null)
+    }
+}
+
+test "reject excessive nesting" {
+    var s = ""
+    for _ in 0..<70 {
+        s->push('[')
+    }
+    s->append("0")
+    for _ in 0..<70 {
+        s->push(']')
+    }
+    let result: Document!ParseError = parse(own s)
+    testing::expect(result.error != null)
+}
+
+test "unicode and number boundaries" {
+    let d: Document = try parse(
+        r#"{title:"Кузнец ⚒️", low:-9223372036854775808, high:9223372036854775807, ratio:1.25e-4}"#,
+    )
+    testing::expect(d.string_at(1) == "Кузнец ⚒️")
+    testing::expect(d.nodes[2].integer == i64.MIN)
+    testing::expect(d.nodes[3].integer == i64.MAX)
+    testing::expect_near(d.nodes[4].number, 0.000125, 0.00000000001)
+}
+
+test "duplicate key is rejected at second key" {
+    let result: Document!ParseError = parse("{item: 1, item: 2}")
+    testing::expect(result.error == ParseError{ fault: Fault.DuplicateKey, offset: 14 })
+}
+
+test "typed encoder constructs scene from native values" {
+    var e = Encoder.new()
+    e->object("", "Scene")
+    e->text("name", "Forest\nКузнец")
+    e->array("entities")
+    e->object("", "Entity")
+    e->text("id", "tree_01")
+    e->tuple("position", "Vec3")
+    e->number("", 2.0)
+    e->number("", 0.0)
+    e->number("", 5.0)
+    e->end()
+    e->integer("layer", 3)
+    e->boolean("visible", true)
+    e->symbol("material", "Material.Wood")
+    e->nil("extra")
+    e->end()
+    e->end()
+    e->end()
+    let d: Document = try e.finish()
+    testing::expect(d.string_at(d.find(0, "name") ?? 0) == "Forest\nКузнец")
+    let again: Document = try parse(d.serialize(true))
+    testing::expect(again.serialize(false) == d.serialize(false))
+}
+
+test "encoder rejects invalid state and duplicate keys" {
+    var e = Encoder.new()
+    e->object("", "Scene")
+    e->integer("a", 1)
+    e->integer("a", 2)
+    e->end()
+    testing::expect(e.finish().error != null)
+    var bad = Encoder.new()
+    bad->integer("injected", 7)
+    testing::expect(bad.finish().error != null)
+}
+
+test "comments and full token consumption" {
+    let d: Document = try parse(" // hello\n Foo { // field\n x: [1,2,], // close\n } // end")
+    testing::expect(d.serialize(false) == "Foo{x:[1,2]}\n")
+    testing::expect(parse("true false").error != null)
+}
+
+test "preview exposes only complete scene records" {
+    let a: Preview = try preview("Scene { entities: [Entity { id:\"a\" }, Entity { id:", "entities")
+    testing::expect(!a.complete)
+    testing::expect(a.items.len() == 1)
+    testing::expect(a.items[0].text == "Entity { id:\"a\" }")
+    let b: Preview = try preview("Scene { entities: { a:Entity{}, b:Entity{", "entities")
+    testing::expect(b.items.len() == 1)
+    testing::expect(b.items[0].key == "a")
+    let c: Preview = try preview("Scene { entities: [Entity{},Entity{}] }", "entities")
+    testing::expect(c.complete)
+    testing::expect(c.items.len() == 2)
+    testing::expect(preview("Scene { entities: [Entity{},@oops]", "entities").error != null)
+}

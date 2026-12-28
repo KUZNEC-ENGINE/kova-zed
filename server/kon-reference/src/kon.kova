@@ -1,0 +1,417 @@
+import std
+import std::ascii
+import std::utf8
+
+pub enum Kind implements std::Equality {
+    Object,
+    Array,
+    Tuple,
+    Symbol,
+    Text,
+    Integer,
+    Float,
+    True,
+    False,
+    Nil,
+}
+
+pub enum Fault implements std::Equality {
+    ExpectedValue,
+    ExpectedName,
+    ExpectedColon,
+    ExpectedSeparator,
+    ExpectedEnd,
+    BadString,
+    BadNumber,
+    DuplicateKey,
+    TooDeep,
+    BadUtf8,
+    InvalidEncoder,
+}
+
+pub struct ParseError implements std::Error, std::Equality {
+    pub fault: Fault,
+    pub offset: usize,
+}
+
+pub struct Span implements std::Equality {
+    pub start: usize,
+    pub end: usize,
+}
+
+// Pre-order arena. A direct child is followed by nodes[child].next.
+pub struct Node {
+    pub kind: Kind,
+    pub key: Span,
+    pub token: Span,
+    pub next: usize,
+    pub end_offset: usize,
+    pub integer: i64,
+    pub number: f64,
+}
+
+pub struct Document {
+    source: String,
+    nodes: List<Node>,
+}
+
+pub fn (d: Document).len() usize {
+    return d.nodes.len()
+}
+
+pub fn (d: Document).node(i: usize) Node {
+    return d.nodes[i]
+}
+
+pub fn (d: Document).raw(span: Span) String in d {
+    return d.source[span.start..<span.end]
+}
+
+pub fn (d: Document).find(parent: usize, name: String) ?usize {
+    var i: usize = parent + 1
+    for i < d.nodes[parent].next {
+        if d.raw(d.nodes[i].key) == name {
+            return i
+        }
+        i = d.nodes[i].next
+    }
+    return null
+}
+
+pub fn (d: Document).string_at(i: usize) ?String {
+    let n: Node = d.nodes[i]
+    if n.kind != Kind.Text {
+        return null
+    }
+    return decode_string(d.raw(n.token))
+}
+
+fn decode_string(raw: String) String {
+    var out = ""
+    var i: usize = 1
+    for i < (raw.len() - 1) {
+        let c: u8 = raw[i]
+        i += 1
+        if c != '\\' {
+            out->push(c)
+            continue
+        }
+        let e: u8 = raw[i]
+        i += 1
+        match e {
+            '"' => out->push('"')
+            '\\' => out->push('\\')
+            'n' => out->push('\n')
+            'r' => out->push('\r')
+            't' => out->push('\t')
+            '0' => out->push(0)
+            _ => panic("invalid validated string")
+        }
+    }
+    return out
+}
+
+struct Parser {
+    pos: usize,
+    nodes: List<Node>,
+}
+
+fn (p: Parser).err(fault: Fault) ParseError {
+    return ParseError{ fault: fault, offset: p.pos }
+}
+
+fn (p: Parser).peek(s: String) u8 {
+    return s.get(p.pos) ?? 0
+}
+
+fn (p: mut Parser)->space(s: String) {
+    for p.pos < s.len() {
+        if ascii::is_space(s[p.pos]) {
+            p.pos += 1
+        } else if s[p.pos] == '/' && s.get(p.pos + 1) == '/' {
+            p.pos += 2
+            for p.pos < s.len() && s[p.pos] != '\n' {
+                p.pos += 1
+            }
+        } else {
+            break
+        }
+    }
+}
+
+fn (p: mut Parser)->take(s: String, c: u8) bool {
+    p->space(s)
+    if p.pos < s.len() && s[p.pos] == c {
+        p.pos += 1
+        return true
+    }
+    return false
+}
+
+fn ident_start(c: u8) bool {
+    return ascii::is_letter(c) || c == '_'
+}
+
+fn ident_continue(c: u8) bool {
+    return ident_start(c) || ascii::is_digit(c)
+}
+
+fn (p: mut Parser)->name(s: String, qualified: bool) Span!ParseError {
+    let start: usize = p.pos
+    if !ident_start(p.peek(s)) {
+        return p.err(Fault.ExpectedName)
+    }
+    p.pos += 1
+    for ident_continue(p.peek(s)) {
+        p.pos += 1
+    }
+    if qualified {
+        for p.peek(s) == '.' {
+            p.pos += 1
+            if !ident_start(p.peek(s)) {
+                return p.err(Fault.ExpectedName)
+            }
+            p.pos += 1
+            for ident_continue(p.peek(s)) {
+                p.pos += 1
+            }
+        }
+    }
+    return Span{ start: start, end: p.pos }
+}
+
+fn (p: mut Parser)->string_token(s: String) Span!ParseError {
+    let start: usize = p.pos
+    p.pos += 1
+    for p.pos < s.len() {
+        let c: u8 = s[p.pos]
+        p.pos += 1
+        if c == '"' {
+            return Span{ start: start, end: p.pos }
+        }
+        if c < 32 {
+            return p.err(Fault.BadString)
+        }
+        if c == '\\' {
+            if p.pos >= s.len() {
+                return p.err(Fault.BadString)
+            }
+            let e: u8 = s[p.pos]
+            if !(e == '"' || e == '\\' || e == 'n' || e == 'r' || e == 't' || e == '0') {
+                return p.err(Fault.BadString)
+            }
+            p.pos += 1
+        }
+    }
+    return p.err(Fault.BadString)
+}
+
+fn number_char(c: u8) bool {
+    return ascii::is_digit(c) || c == '-' || c == '+' || c == '.' || c == 'e' || c == 'E'
+}
+
+fn (p: mut Parser)->value(s: String, key: Span, depth: usize) !ParseError {
+    p->space(s)
+    if depth > 64 {
+        return p.err(Fault.TooDeep)
+    }
+    let at: usize = p.nodes.len()
+    let start: usize = p.pos
+    var node = Node{
+        kind: Kind.Nil,
+        key: key,
+        token: Span{ start: start, end: start },
+        next: 0,
+        end_offset: 0,
+        integer: 0,
+        number: 0.0,
+    }
+    let c: u8 = p.peek(s)
+    var close: u8 = 0
+    if c == '{' || c == '[' {
+        p.pos += 1
+        if c == '{' {
+            node.kind = Kind.Object
+            close = '}'
+        } else {
+            node.kind = Kind.Array
+            close = ']'
+        }
+    } else if c == '"' {
+        node.kind = Kind.Text
+        node.token = try p->string_token(s)
+    } else if c == '-' || ascii::is_digit(c) {
+        for number_char(p.peek(s)) {
+            p.pos += 1
+        }
+        node.token.end = p.pos
+        let literal: String = s[start..<p.pos]
+        let n: ?i64 = i64.parse(literal)
+        if n != null {
+            node.kind = Kind.Integer
+            node.integer = n
+            node.number = f64(n)
+        } else {
+            if !literal.contains(".") && !literal.contains("e") && !literal.contains("E") {
+                return p.err(Fault.BadNumber)
+            }
+            let f: ?f64 = f64.parse(literal)
+            if f == null {
+                return p.err(Fault.BadNumber)
+            }
+            node.kind = Kind.Float
+            node.number = f
+        }
+    } else if ident_start(c) {
+        node.token = try p->name(s, true)
+        let tag: String = s[node.token.start..<node.token.end]
+        if tag == "true" {
+            node.kind = Kind.True
+        } else if tag == "false" {
+            node.kind = Kind.False
+        } else if tag == "null" {
+            node.kind = Kind.Nil
+        } else if p->take(s, '{') {
+            node.kind = Kind.Object
+            close = '}'
+        } else if p->take(s, '(') {
+            node.kind = Kind.Tuple
+            close = ')'
+        } else {
+            node.kind = Kind.Symbol
+        }
+    } else {
+        return p.err(Fault.ExpectedValue)
+    }
+
+    p.nodes->push(node)
+    if close != 0 {
+        if !p->take(s, close) {
+            var keys = Set<String>.new()
+            for {
+                p->space(s)
+                var field = Span{ start: 0, end: 0 }
+                if node.kind == Kind.Object {
+                    field = try p->name(s, false)
+                    let label: String = s[field.start..<field.end]
+                    if keys.contains(label) {
+                        return p.err(Fault.DuplicateKey)
+                    }
+                    keys->add(label.clone())
+                    if !p->take(s, ':') {
+                        return p.err(Fault.ExpectedColon)
+                    }
+                }
+                try p->value(s, field, depth + 1)
+                if p->take(s, close) {
+                    break
+                }
+                if !p->take(s, ',') {
+                    return p.err(Fault.ExpectedSeparator)
+                }
+                if p->take(s, close) {
+                    break
+                }
+            }
+        }
+    }
+    p.nodes[at].next = p.nodes.len()
+    p.nodes[at].end_offset = p.pos
+}
+
+pub fn parse(owned_source: own String) Document!ParseError {
+    let invalid: ?usize = utf8::index_of_invalid(owned_source.bytes())
+    if invalid != null {
+        return ParseError{ fault: Fault.BadUtf8, offset: invalid }
+    }
+    var p = Parser{ pos: 0, nodes: List<Node>.new() }
+    p.nodes->reserve(owned_source.len() / 16)
+    try p->value(owned_source, Span{ start: 0, end: 0 }, 0)
+    p->space(owned_source)
+    if p.pos != owned_source.len() {
+        return p.err(Fault.ExpectedEnd)
+    }
+    return Document{ source: own owned_source, nodes: own p.nodes }
+}
+
+fn indent(out: mut String, depth: usize) {
+    for _ in 0..<depth {
+        out->append("    ")
+    }
+}
+
+fn (d: Document).write_node(idx: usize, depth: usize, pretty: bool, out: mut String) {
+    let n: Node = d.nodes[idx]
+    if n.kind == Kind.Object || n.kind == Kind.Array || n.kind == Kind.Tuple {
+        let tag: String = d.raw(n.token)
+        out->append(tag)
+        var close: u8 = ']'
+        if n.kind == Kind.Object {
+            if tag.len() > 0 && pretty {
+                out->push(' ')
+            }
+            out->push('{')
+            close = '}'
+        } else if n.kind == Kind.Tuple {
+            out->push('(')
+            close = ')'
+        } else {
+            out->push('[')
+        }
+        var multiline: bool = pretty && n.kind == Kind.Object && n.next > (idx + 1)
+        if pretty && n.kind == Kind.Array {
+            var a: usize = idx + 1
+            var count: usize = 0
+            for a < n.next {
+                count += 1
+                let child_node: Node = d.nodes[a]
+                if child_node.next > (a + 1) || count > 4 {
+                    multiline = true
+                    break
+                }
+                a = child_node.next
+            }
+        }
+        var child: usize = idx + 1
+        for child < n.next {
+            if child != (idx + 1) {
+                out->push(',')
+                if pretty && !multiline {
+                    out->push(' ')
+                }
+            }
+            if multiline {
+                out->push('\n')
+                indent(mut out, depth + 1)
+            }
+            if n.kind == Kind.Object {
+                out->append(d.raw(d.nodes[child].key))
+                out->push(':')
+                if pretty {
+                    out->push(' ')
+                }
+            }
+            d.write_node(child, depth + 1, pretty, mut out)
+            child = d.nodes[child].next
+        }
+        if multiline {
+            out->append(",\n")
+            indent(mut out, depth)
+        }
+        out->push(close)
+    } else if n.kind == Kind.Integer {
+        out->append("${n.integer}")
+    } else if n.kind == Kind.Float {
+        out->append("${n.number}")
+    } else {
+        out->append(d.raw(n.token))
+    }
+}
+
+pub fn (d: Document).serialize(pretty: bool) String {
+    var out = ""
+    out->reserve(d.source.len())
+    d.write_node(0, 0, pretty, mut out)
+    out->push('\n')
+    return out
+}

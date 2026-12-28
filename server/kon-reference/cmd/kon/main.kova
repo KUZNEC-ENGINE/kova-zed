@@ -1,0 +1,37 @@
+import std
+import std::fs
+import std::stdout
+import kon
+
+fn main(args: []String, io: std::Io) u8!std::IoError {
+    if args.len() < 3 || args.len() > 4 {
+        try stdout::print(
+            "Usage: kon check FILE | kon fmt FILE [OUT] | kon compact FILE [OUT]\n",
+            io,
+        )
+        return 2
+    }
+    let mode: String = args[1]
+    if mode != "check" && mode != "fmt" && mode != "compact" {
+        return 2
+    }
+    var file = try fs::FileReader.open(args[2], io)
+    let text: String = try file->read_all(128 * 1024 * 1024, io)
+    let result: kon::Document!kon::ParseError = kon::parse(own text)
+    if result.error != null {
+        try stdout::print("KON error: ${result.error}\n", io)
+        return 1
+    }
+    if mode == "check" {
+        try stdout::print("OK: ${result.len()} nodes\n", io)
+    } else {
+        let formatted: String = result.serialize(mode == "fmt")
+        if args.len() == 4 {
+            var output = try fs::FileWriter.open(args[3], fs::IfExists.Truncate, io)
+            try output->write(formatted, io)
+        } else {
+            try stdout::print(formatted, io)
+        }
+    }
+    return 0
+}

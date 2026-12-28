@@ -1,0 +1,177 @@
+// Typed value writer. Empty key denotes array/tuple elements and the root. finish validates the
+// emitted document, including names and duplicate fields.
+pub struct Encoder {
+    payload: String,
+    levels: List<u8>,
+    first: List<bool>,
+    written: bool,
+    valid: bool,
+}
+
+pub fn Encoder.new() Encoder {
+    return Encoder{
+        payload: "",
+        levels: List<u8>.new(),
+        first: List<bool>.new(),
+        written: false,
+        valid: true,
+    }
+}
+
+fn valid_name(name: String, qualified: bool) bool {
+    if name.len() == 0 || !ident_start(name[0]) {
+        return false
+    }
+    var start = false
+    for i in 1..<name.len() {
+        let c: u8 = name[i]
+        if start {
+            if !ident_start(c) {
+                return false
+            }
+            start = false
+        } else if qualified && c == '.' {
+            start = true
+        } else if !ident_continue(c) {
+            return false
+        }
+    }
+    return !start
+}
+
+fn (e: mut Encoder)->before(key: String) bool {
+    if !e.valid {
+        return false
+    }
+    if e.levels.len() == 0 {
+        if e.written || key.len() != 0 {
+            e.valid = false
+            return false
+        }
+        e.written = true
+        return true
+    }
+    let i: usize = e.levels.len() - 1
+    let object: bool = e.levels[i] == '}'
+    if (object && !valid_name(key, false)) || (!object && key.len() != 0) {
+        e.valid = false
+        return false
+    }
+    if !e.first[i] {
+        e.payload->push(',')
+    }
+    e.first[i] = false
+    if object {
+        e.payload->append(key)
+        e.payload->push(':')
+    }
+    return true
+}
+
+fn (e: mut Encoder)->open(key: String, tag: String, left: u8, right: u8) {
+    if (tag.len() > 0 && !valid_name(tag, true)) || e.levels.len() >= 65 {
+        e.valid = false
+        return
+    }
+    if e->before(key) {
+        e.payload->append(tag)
+        e.payload->push(left)
+        e.levels->push(right)
+        e.first->push(true)
+    }
+}
+
+pub fn (e: mut Encoder)->object(key: String, tag: String) {
+    e->open(key, tag, '{', '}')
+}
+
+pub fn (e: mut Encoder)->array(key: String) {
+    e->open(key, "", '[', ']')
+}
+
+pub fn (e: mut Encoder)->tuple(key: String, tag: String) {
+    if tag.len() == 0 {
+        e.valid = false
+        return
+    }
+    e->open(key, tag, '(', ')')
+}
+
+pub fn (e: mut Encoder)->end() {
+    let c: ?u8 = e.levels->pop()
+    if c == null {
+        e.valid = false
+        return
+    }
+    e.first->pop()
+    e.payload->push(c)
+}
+
+pub fn (e: mut Encoder)->text(key: String, value: String) {
+    if !e->before(key) {
+        return
+    }
+    e.payload->push('"')
+    for b in value.bytes() {
+        match b {
+            '"' => e.payload->append("\\\"")
+            '\\' => e.payload->append("\\\\")
+            '\n' => e.payload->append("\\n")
+            '\r' => e.payload->append("\\r")
+            '\t' => e.payload->append("\\t")
+            0 => e.payload->append("\\0")
+            _ => {
+                if b < 32 {
+                    e.valid = false
+                }
+                e.payload->push(b)
+            }
+        }
+    }
+    e.payload->push('"')
+}
+
+pub fn (e: mut Encoder)->integer(key: String, value: i64) {
+    if e->before(key) {
+        e.payload->append("${value}")
+    }
+}
+
+pub fn (e: mut Encoder)->number(key: String, value: f64) {
+    if e->before(key) {
+        let v = "${value}"
+        if f64.parse(v) == null {
+            e.valid = false
+        }
+        e.payload->append(v)
+    }
+}
+
+pub fn (e: mut Encoder)->boolean(key: String, value: bool) {
+    if e->before(key) {
+        e.payload->append("${value}")
+    }
+}
+
+pub fn (e: mut Encoder)->nil(key: String) {
+    if e->before(key) {
+        e.payload->append("null")
+    }
+}
+
+pub fn (e: mut Encoder)->symbol(key: String, value: String) {
+    if !valid_name(value, true) || value == "true" || value == "false" || value == "null" {
+        e.valid = false
+        return
+    }
+    if e->before(key) {
+        e.payload->append(value)
+    }
+}
+
+pub fn (e: Encoder).finish() Document!ParseError {
+    if !e.valid || e.levels.len() != 0 || !e.written {
+        return ParseError{ fault: Fault.InvalidEncoder, offset: e.payload.len() }
+    }
+    return try parse(e.payload.clone())
+}

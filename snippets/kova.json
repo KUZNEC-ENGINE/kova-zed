@@ -1,0 +1,78 @@
+{
+  "Function": {
+    "prefix": "fn",
+    "body": [
+      "fn ${1:name}(${2:arg}: ${3:u32}) ${4:u32} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Kova function"
+  },
+  "Main": {
+    "prefix": "main",
+    "body": [
+      "fn main() {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Struct": {
+    "prefix": "struct",
+    "body": [
+      "pub struct ${1:Name} {",
+      "\tpub ${2:field}: ${3:u32},",
+      "}",
+      "$0"
+    ]
+  },
+  "Interface": {
+    "prefix": "interface",
+    "body": [
+      "pub interface ${1:Name} {",
+      "\tfn ${2:method}() ${3:u32}",
+      "}",
+      "$0"
+    ]
+  },
+  "Method": {
+    "prefix": "method",
+    "body": [
+      "pub fn (${1:self}: ${2:Type}).${3:name}() ${4:u32} {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Mutable method": {
+    "prefix": "mutmethod",
+    "body": [
+      "pub fn (${1:self}: mut ${2:Type})->${3:name}() {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Test": {
+    "prefix": "test",
+    "body": [
+      "test \"${1:name}\" {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "SDL3 C import": {
+    "prefix": "sdl3",
+    "body": [
+      "import c",
+      "",
+      "$0"
+    ]
+  },
+  "KUZNEC component": {
+    "prefix": "component",
+    "body": [
+      "pub struct ${1:Component} {",
+      "\tpub ${2:enabled}: bool,",
+      "}",
+      "$0"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "label": "KON: Validate current file",
+    "command": "kon",
+    "args": [
+      "check",
+      "$ZED_FILE"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "current",
+    "reveal": "always",
+    "hide": "never"
+  }
+]

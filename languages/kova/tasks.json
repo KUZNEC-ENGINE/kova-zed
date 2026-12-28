@@ -1,0 +1,66 @@
+[
+  {
+    "label": "Kova: run current target",
+    "command": "kova",
+    "args": [
+      "run",
+      "$ZED_FILE"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "never",
+    "tags": [
+      "kova-run"
+    ]
+  },
+  {
+    "label": "Kova: test current target",
+    "command": "kova",
+    "args": [
+      "test",
+      "$ZED_FILE"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "never",
+    "tags": [
+      "kova-test"
+    ]
+  },
+  {
+    "label": "Kova: build current target",
+    "command": "kova",
+    "args": [
+      "build",
+      "$ZED_FILE"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "never",
+    "tags": []
+  },
+  {
+    "label": "Kova: check current target",
+    "command": "kova",
+    "args": [
+      "check",
+      "$ZED_FILE"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "never",
+    "tags": []
+  }
+]
