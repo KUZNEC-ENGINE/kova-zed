@@ -7,6 +7,7 @@ authors = ["Sava"]
 repository = "https://github.com/KUZNEC-ENGINE/kova-zed"
 languages = ["languages/kova", "languages/kon", "languages/kuznec"]
 icon_themes = ["icon_themes/vscode-kova.json"]
+snippets = ["snippets/kova.json", "snippets/kon.json"]
 [grammars.kova]
 repository = "https://github.com/KUZNEC-ENGINE/kova-zed"
 rev = "eb8b7c746a7c52c32cd35af2ac3c86f79b10e0d7"
@@ -53,4 +54,5 @@ path = ["KUZNEC-ENGINE", "kova-zed", "releases", "**"]
 kind = "download_file"
 host = "release-assets.githubusercontent.com"
 path = ["**"]
+
 

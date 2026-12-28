@@ -1,0 +1,11 @@
+* text=auto
+*.kova text eol=lf
+*.kon text eol=lf
+*.toml text eol=lf
+*.py text eol=lf
+*.rs text eol=lf
+*.scm text eol=lf
+*.wasm binary
+*.zip binary
+*.exe binary
+
