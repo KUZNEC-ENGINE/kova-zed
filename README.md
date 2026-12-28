@@ -20,23 +20,23 @@ KON uses the **reference parser written in Kova**, not a JSON approximation. It 
 
 The extension is compiled to WebAssembly, so **one archive works on Windows, Linux and macOS**, both x86-64 and ARM64. No Git, Rust or Tree-sitter installation is needed.
 
-1. [Download the prebuilt extension ZIP](https://github.com/KUZNEC-ENGINE/kova-zed/releases/latest/download/kova-zed-0.3.2-prebuilt.zip) ([SHA-256](https://github.com/KUZNEC-ENGINE/kova-zed/releases/latest/download/kova-zed-0.3.2-prebuilt.zip.sha256)).
-2. Close Zed. Extract the contents to the \`kova-local\` subdirectory of Zed's installed extensions directory:
+1. [Download the prebuilt extension ZIP](https://github.com/KUZNEC-ENGINE/kova-zed/releases/download/v0.3.2/kova-zed-0.3.2-prebuilt.zip) ([SHA-256](https://github.com/KUZNEC-ENGINE/kova-zed/releases/download/v0.3.2/kova-zed-0.3.2-prebuilt.zip.sha256)).
+2. Close Zed. Extract the contents to the `kova-local` subdirectory of Zed's installed extensions directory:
 
    | Platform | Directory |
    | --- | --- |
-   | Windows | \`%LOCALAPPDATA%/Zed/extensions/installed/kova-local\` |
-   | Linux | \`~/.local/share/zed/extensions/installed/kova-local\` |
-   | macOS | \`~/Library/Application Support/Zed/extensions/installed/kova-local\` |
+   | Windows | `%LOCALAPPDATA%/Zed/extensions/installed/kova-local` |
+   | Linux | `~/.local/share/zed/extensions/installed/kova-local` |
+   | macOS | `~/Library/Application Support/Zed/extensions/installed/kova-local` |
 
-   The extracted \`extension.toml\` must be directly inside \`kova-local\`. Back up any existing extension of that name. If Zed still shows a previous version, close Zed and move \`extensions/index.json\` aside so Zed can rebuild its extension index.
+   The extracted `extension.toml` must be directly inside `kova-local`. Back up any existing extension of that name. If Zed still shows a previous version, close Zed and move `extensions/index.json` aside so Zed can rebuild its extension index.
 3. Start Zed. Choose **VSCode Icons for Zed (Dark + Kova)** for Kova/KON and KUZNEC icons.
 
-This archive contains the extension only: its WASM component, three prebuilt grammars, queries, icons and snippets. The matching official Kova compiler is obtained automatically for the native LSP. For terminal tasks, put Kova 0.3.2 on PATH. Python 3.10+ enables the extra LSP functions and KON; the extension downloads the matching native KON parser for the current host when \`kon\` is absent from PATH.
+This archive contains the extension only: its WASM component, three prebuilt grammars, queries, icons and snippets. The matching official Kova compiler is obtained automatically for the native LSP. For terminal tasks, put Kova 0.3.2 on PATH. Python 3.10+ enables the extra LSP functions and KON; the extension downloads the matching native KON parser for the current host when `kon` is absent from PATH.
 
 ### Build from source (contributors)
 
-Clone this repository and use **zed: install dev extension** to select the checkout. The development build needs Rust and the pinned Tree-sitter grammars. To compile the KON reference parser locally, run \`kova test --release\` and \`kova build --release\` in \`server/kon-reference\`, then add its \`kova-out/release\` directory to PATH.
+Clone this repository and use **zed: install dev extension** to select the checkout. The development build needs Rust and the pinned Tree-sitter grammars. To compile the KON reference parser locally, run `kova test --release` and `kova build --release` in `server/kon-reference`, then add its `kova-out/release` directory to PATH.
 
 ## Settings
 
@@ -53,7 +53,7 @@ Enable semantic tokens and inlay hints if desired:
 }
 ```
 
-To override the compiler or KON executable, set \`lsp.kova-lsp.settings.compiler_path\` or \`lsp.kon-lsp.settings.parser_path\` to an absolute path. Python bridges can also be started explicitly using Zed binary path/arguments.
+To override the compiler or KON executable, set `lsp.kova-lsp.settings.compiler_path` or `lsp.kon-lsp.settings.parser_path` to an absolute path. Python bridges can also be started explicitly using Zed binary path/arguments.
 
 For Kova projects that need C dependencies, keep the compiler's C include, library and toolchain environment in the server configuration; see `kova doc cli#editors`. Only open trusted Kova projects: the official server can invoke the C compiler and read local dependencies. All KON validation uses a temporary buffer file; data is not executed.
 
