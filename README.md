@@ -60,8 +60,8 @@ Kova's development build is the appropriate starting point for native debugging.
 
 ## Development
 
-- `grammars/kova`: error-tolerant structural grammar for declarations, receivers, fields, generic types, parameters, blocks and literals; the compiler LSP is the syntax/type authority.
-- `grammars/kon`: strict notation grammar.
+- `grammar-src/kova`: error-tolerant structural grammar for declarations, receivers, fields, generic types, parameters, blocks and literals; the compiler LSP is the syntax/type authority.
+- `grammar-src/kon`: strict notation grammar.
 - `server/kon-reference`: reference KON parser, CLI and tests.
 - `server/kova_proxy.py`, `server/kon_lsp.py`: standard LSP services.
 - `languages`, `snippets`, `icon_themes`: Zed integration.
@@ -73,4 +73,5 @@ Use `python scripts/sync_version.py <Kova release version>` to align the manifes
 ## Credits and licensing
 
 Extension code and KON reference sources are MIT licensed. VSCode Icons theme and icons are derived from [vscode-icons-zed](https://github.com/vscode-icons/vscode-icons-zed) and [vscode-icons](https://github.com/vscode-icons/vscode-icons), with attribution and license texts in `licenses/`. TOML queries are derived from [zed-extensions/toml](https://github.com/zed-extensions/toml); the grammar is pinned to [tree-sitter-toml](https://github.com/tree-sitter/tree-sitter-toml). Kova and KUZNEC logos identify their respective projects.
+
 
