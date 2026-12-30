@@ -2,7 +2,7 @@
 
 [Kova](https://github.com/kovalang-org/kova), [Kova Object Notation (KON)](https://github.com/KUZNEC-ENGINE/KON), and KUZNEC project support for [Zed](https://zed.dev), maintained by [KUZNEC ENGINE](https://github.com/KUZNEC-ENGINE).
 
-**This extension follows Kova's release version.** Version 0.3.2 targets the [official Kova v0.3.2 release](https://github.com/kovalang-org/kova/releases/tag/v0.3.2). KON's reference notation remains at version 0.1.0.
+**This extension follows Kova's release version.** Version 0.3.3 targets the [official Kova v0.3.3 release](https://github.com/kovalang-org/kova/releases/tag/v0.3.3). KON's reference notation remains at version 0.1.0.
 
 ## Features
 
@@ -18,7 +18,7 @@ KON uses the [**reference parser written in Kova**](https://github.com/KUZNEC-EN
 
 ## Install
 
-**Prebuilt (all platforms, no build):** [Download ZIP](https://github.com/KUZNEC-ENGINE/kova-zed/releases/download/v0.3.2/kova-zed-0.3.2-prebuilt.zip), extract it to Zed's installed extensions directory as `kova-local`, then restart Zed.
+**Prebuilt (all platforms, no build):** [Download ZIP](https://github.com/KUZNEC-ENGINE/kova-zed/releases/download/v0.3.3/kova-zed-0.3.3-prebuilt.zip), extract it to Zed's installed extensions directory as `kova-local`, then restart Zed.
 
 <details>
 <summary>Extension directory paths</summary>
@@ -68,7 +68,7 @@ Kova's development build is the appropriate starting point for native debugging.
 
 Run `cargo build --release --target wasm32-wasip2`, `tree-sitter generate` from each grammar, and `python tests/lsp_smoke.py /path/to/kova /path/to/kon`. Native KON parser tests run with `kova test --release` in `server/kon-reference`.
 
-Use `python scripts/sync_version.py <Kova release version>` to align the manifest, Cargo crate, lockfile and grammar metadata with a new upstream Kova release; verify all tests and refresh the grammar commit pins when changing grammar sources. Release tags are exactly `v<version>`; CI builds and tests the compiler-matched reference parser on Windows, Linux and macOS.
+Use `python scripts/sync_version.py <Kova release version>` to align the manifest, Cargo crate, lockfile and grammar metadata with a new upstream Kova release; verify all tests and refresh the grammar commit pins when changing grammar sources. Release tags are exactly `v<version>`; CI builds and tests the compiler-matched reference parser on Windows, Linux and macOS. A new version on `main` is released only after all platform checks and the WebAssembly build pass; existing release assets stay intact.
 
 ## Credits and licensing
 

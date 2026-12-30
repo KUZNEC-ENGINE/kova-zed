@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Build a portable precompiled Zed extension archive."""
 from pathlib import Path
+from check_version import check_version
 import zipfile,tomllib,hashlib,sys
 ROOT=Path(__file__).resolve().parents[1]
-v=tomllib.loads((ROOT/'extension.toml').read_text(encoding='utf-8-sig'))['version']
+v=check_version()
 required=['extension.toml','extension.wasm','README.md','LICENSE','VERSION']
 dirs=['languages','snippets','icon_themes','icons','licenses']
 files=[ROOT/n for n in required]

@@ -1,7 +1,8 @@
 from pathlib import Path
+from check_version import check_version
 import hashlib,sys,urllib.request,tarfile,zipfile,tomllib,os
 root=Path(__file__).resolve().parents[1]
-v=tomllib.loads((root/'extension.toml').read_text(encoding='utf-8-sig'))['version']
+v=check_version()
 osname,arch=sys.argv[1:3]
 ext='.zip' if osname=='windows' else '.tar.gz'
 asset=f'kova-{osname}-{arch}{ext}'
